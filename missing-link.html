@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Missing Link — Trivia Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FCFCFD; --ink:#16181D; --muted:#6A6E78; --line:#E7E8EC;
+    --accent:#2D4B8E; --accent-soft:#2D4B8E14;
+    --good:#1F7A4D; --good-soft:#1F7A4D14;
+    --bad:#B23A48;
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --body:"Inter",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--body);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:40px 20px 60px; -webkit-font-smoothing:antialiased;
+  }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+
+  .shell{ width:100%; max-width:540px; }
+
+  header{ text-align:center; margin-bottom:28px; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--accent); margin-bottom:10px;
+  }
+  h1{ font-family:var(--display); font-weight:700; font-size:clamp(30px,7vw,46px); letter-spacing:-0.03em; }
+  .tagline{ color:var(--muted); margin-top:8px; font-size:15px; }
+
+  .score{
+    display:flex; justify-content:center; gap:0; margin:0 auto 24px;
+    border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff;
+  }
+  .score div{ padding:12px 20px; text-align:center; flex:1; border-right:1px solid var(--line); }
+  .score div:last-child{ border-right:none; }
+  .score .n{ font-family:var(--display); font-weight:600; font-size:22px; }
+  .score .l{ font-family:var(--mono); font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+
+  .card{
+    border:1px solid var(--line); border-radius:18px; background:#fff;
+    padding:28px 26px; box-shadow:0 18px 40px -28px rgba(22,24,29,.3);
+  }
+  .prompt-label{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:16px; text-align:center;
+  }
+  .clues{ display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+  .clue{
+    display:flex; align-items:center; gap:14px;
+    border:1px solid var(--line); border-radius:11px; padding:13px 16px;
+    font-size:18px;
+  }
+  .clue .blank{
+    font-family:var(--mono); color:var(--accent); letter-spacing:1px;
+    min-width:62px; text-align:center; font-weight:500;
+  }
+  .clue .plus{ color:var(--muted); font-family:var(--mono); }
+  .clue .word{ font-family:var(--display); font-weight:600; letter-spacing:-0.01em; text-transform:lowercase; }
+  .clue.solved{ border-color:var(--good); background:var(--good-soft); }
+  .clue.solved .blank{ color:var(--good); }
+
+  .entry{ display:flex; gap:10px; margin-bottom:14px; }
+  input[type=text]{
+    flex:1; font-family:var(--display); font-size:18px; font-weight:500;
+    padding:14px 16px; border:1.5px solid var(--line); border-radius:11px;
+    background:var(--paper); color:var(--ink); text-transform:lowercase;
+  }
+  input[type=text]::placeholder{ color:var(--muted); font-weight:400; text-transform:none; }
+  input[type=text]:focus{ border-color:var(--accent); outline:none; }
+
+  button{
+    font-family:var(--mono); font-size:14px; cursor:pointer; border-radius:11px;
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    padding:13px 18px; transition:background .15s ease, border-color .15s ease;
+  }
+  button:hover{ border-color:var(--ink); }
+  .btn-check{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .btn-check:hover{ background:#000; }
+
+  .controls{ display:flex; gap:10px; }
+  .controls button{ flex:1; }
+
+  .feedback{ min-height:26px; margin:18px 0 4px; text-align:center; font-size:15px; }
+  .feedback.good{ color:var(--good); font-weight:500; }
+  .feedback.bad{ color:var(--bad); }
+  .feedback.hint{ color:var(--muted); font-family:var(--mono); font-size:13.5px; }
+
+  .reveal-box{ margin-top:6px; }
+  .reveal-box .ans{ font-family:var(--display); font-weight:700; font-size:24px; text-align:center; margin-bottom:12px; }
+  .reveal-box .ans span{ color:var(--accent); }
+  .compounds{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  .compounds span{ font-family:var(--mono); font-size:13px; padding:5px 11px; border:1px solid var(--line); border-radius:8px; }
+  .compounds b{ color:var(--accent); font-weight:500; }
+
+  .hidden{ display:none; }
+  footer{ font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:32px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="eyebrow">Nerdy Talk · trivia practice</div>
+    <h1>The Missing Link</h1>
+    <p class="tagline">Find the word that joins with all three to make a compound word.</p>
+  </header>
+
+  <div class="score">
+    <div><div class="n" id="s-solved">0</div><div class="l">Solved</div></div>
+    <div><div class="n" id="s-streak">0</div><div class="l">Streak</div></div>
+    <div><div class="n" id="s-best">0</div><div class="l">Best</div></div>
+  </div>
+
+  <div class="card">
+    <div class="prompt-label">What word fits every blank?</div>
+    <div class="clues" id="clues"></div>
+
+    <div class="entry">
+      <input type="text" id="guess" placeholder="your answer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer">
+      <button class="btn-check" id="check">Check</button>
+    </div>
+
+    <div class="controls">
+      <button id="hint">Hint</button>
+      <button id="reveal">Reveal</button>
+      <button id="next">Next →</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="reveal-box hidden" id="revealBox"></div>
+  </div>
+
+  <footer>Built by Amelia Novotny · practice mode</footer>
+</div>
+
+<script>
+  // ── Puzzle bank: link word goes in front of each clue word ──
+  const PUZZLES = [
+    { ans:"moon",  clues:["shine","stone","light"] },
+    { ans:"water", clues:["fall","color","front"] },
+    { ans:"sun",   clues:["flower","burn","rise"] },
+    { ans:"fire",  clues:["place","work","fly"] },
+    { ans:"rain",  clues:["bow","coat","drop"] },
+    { ans:"snow",  clues:["ball","flake","storm"] },
+    { ans:"foot",  clues:["ball","print","step"] },
+    { ans:"bed",   clues:["room","time","bug"] },
+    { ans:"birth", clues:["day","place","mark"] },
+    { ans:"black", clues:["bird","smith","board"] },
+    { ans:"sea",   clues:["shell","weed","side"] },
+    { ans:"head",  clues:["ache","line","phone"] },
+    { ans:"horse", clues:["shoe","back","power"] },
+    { ans:"grand", clues:["father","mother","child"] },
+    { ans:"news",  clues:["paper","cast","room"] },
+    { ans:"key",   clues:["board","hole","word"] },
+    { ans:"milk",  clues:["shake","man","maid"] },
+    { ans:"down",  clues:["stairs","load","town"] },
+    { ans:"over",  clues:["come","look","time"] },
+    { ans:"under", clues:["ground","stand","wear"] },
+    { ans:"back",  clues:["bone","fire","pack"] },
+    { ans:"air",   clues:["port","plane","line"] },
+    { ans:"play",  clues:["ground","mate","time"] },
+    { ans:"star",  clues:["fish","light","dust"] },
+    { ans:"butter",clues:["fly","cup","milk"] },
+    { ans:"gold",  clues:["fish","smith","mine"] },
+    { ans:"tooth", clues:["brush","paste","ache"] },
+    { ans:"wind",  clues:["mill","shield","storm"] },
+    { ans:"light", clues:["house","weight","bulb"] },
+    { ans:"honey", clues:["bee","comb","moon"] },
+    { ans:"day",   clues:["light","dream","break"] },
+    { ans:"night", clues:["fall","mare","time"] },
+  ];
+
+  let queue = [], current = null, locked = false, hintLevel = 0;
+  let solved = 0, streak = 0, best = 0;
+
+  const $ = id => document.getElementById(id);
+  const cluesEl = $("clues"), guessEl = $("guess"), fbEl = $("feedback"), revealEl = $("revealBox");
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+  function loadNext(){
+    if(queue.length === 0) queue = shuffle(PUZZLES.map((_,i)=>i));
+    current = PUZZLES[queue.pop()];
+    locked = false; hintLevel = 0;
+    fbEl.textContent = ""; fbEl.className = "feedback";
+    revealEl.classList.add("hidden"); revealEl.innerHTML = "";
+    guessEl.value = ""; guessEl.disabled = false; guessEl.focus();
+    cluesEl.innerHTML = current.clues.map(w =>
+      `<div class="clue"><span class="blank">＿＿＿</span><span class="plus">+</span><span class="word">${w}</span></div>`
+    ).join("");
+  }
+
+  function setScores(){ $("s-solved").textContent = solved; $("s-streak").textContent = streak; $("s-best").textContent = best; }
+
+  function markSolved(){
+    document.querySelectorAll(".clue").forEach(c => {
+      c.classList.add("solved");
+      c.querySelector(".blank").textContent = current.ans;
+    });
+  }
+
+  function check(){
+    if(locked) return;
+    const g = guessEl.value.trim().toLowerCase();
+    if(!g){ return; }
+    if(g === current.ans){
+      locked = true; guessEl.disabled = true;
+      solved++; streak++; best = Math.max(best, streak); setScores();
+      markSolved();
+      fbEl.textContent = "Correct — nice link!"; fbEl.className = "feedback good";
+    } else {
+      streak = 0; setScores();
+      fbEl.textContent = `“${g}” doesn't fit all three. Try again.`; fbEl.className = "feedback bad";
+    }
+  }
+
+  function hint(){
+    if(locked) return;
+    hintLevel++;
+    if(hintLevel === 1){
+      fbEl.textContent = `The word has ${current.ans.length} letters.`;
+    } else if(hintLevel === 2){
+      fbEl.textContent = `It starts with “${current.ans[0]}”.`;
+    } else {
+      fbEl.textContent = `It ends with “${current.ans[current.ans.length-1]}”.`;
+    }
+    fbEl.className = "feedback hint";
+    guessEl.focus();
+  }
+
+  function reveal(){
+    if(locked) return;
+    locked = true; guessEl.disabled = true; streak = 0; setScores();
+    markSolved();
+    fbEl.textContent = ""; fbEl.className = "feedback";
+    revealEl.classList.remove("hidden");
+    const words = current.clues.map(w => `<span><b>${current.ans}</b>${w}</span>`).join("");
+    revealEl.innerHTML = `<div class="ans">The link is <span>${current.ans}</span></div><div class="compounds">${words}</div>`;
+  }
+
+  $("check").addEventListener("click", check);
+  $("hint").addEventListener("click", hint);
+  $("reveal").addEventListener("click", reveal);
+  $("next").addEventListener("click", loadNext);
+  guessEl.addEventListener("keydown", e => { if(e.key === "Enter") check(); });
+
+  setScores();
+  loadNext();
+</script>
+</body>
+</html>
